@@ -26,6 +26,11 @@
     spot: "이미 외운 장에서 흔들리기 쉬운 절을 골라 다시 꺼냅니다."
   };
 
+  // Instructional/rules/help copy: collapsed by default (same UX as card-log rules).
+  function blurb(label, inner) {
+    return '<details class="game-rules"><summary>' + label + "</summary>" + inner + "</details>";
+  }
+
   const THEME_COLORS = { morning: "#7ebdd8", day: "#2f9eb0", evening: "#0b1c45" };
 
   let timer = 0;
@@ -2044,15 +2049,16 @@
       return '<div class="welcome"><article class="card">' + head + '<p class="muted">' + (info.signedIn ? "기록을 불러오는 중…" : "준비하는 중…") + "</p></article></div>";
     }
     return '<div class="welcome"><article class="card">' + head +
-      '<p class="lede">기록은 계정에 저장됩니다. 휴대폰과 PC 어디서든 같은 이메일과 비밀번호로 로그인하면 이어서 암송합니다.</p>' +
+      blurb("설명 보기", '<p class="lede">기록은 계정에 저장됩니다. 휴대폰과 PC 어디서든 같은 이메일과 비밀번호로 로그인하면 이어서 암송합니다.</p><p class="faint">처음이라면 쓸 이메일과 비밀번호(6자 이상)를 정해 가입하기를 누르세요.</p>') +
       (info.phase === "error" && info.error ? '<p class="error">' + esc(info.error) + "</p>" : "") + syncFormHtml() +
-      '<p class="faint">처음이라면 쓸 이메일과 비밀번호(6자 이상)를 정해 가입하기를 누르세요.</p></article></div>';
+      "</article></div>";
   }
 
   function syncCardHtml() {
     if (!syncOn()) return "";
     const info = S.status();
-    return '<article class="card" style="margin-bottom:16px"><h3>계정</h3><p class="muted">' + esc(info.email) + ' 계정에 기록을 보관합니다. 휴대폰과 PC에서 같은 계정으로 로그인하면 같은 기록을 이어 씁니다.</p>' +
+    return '<article class="card" style="margin-bottom:16px"><h3>계정</h3>' +
+      blurb("설명 보기", '<p class="muted">' + esc(info.email) + " 계정에 기록을 보관합니다. 휴대폰과 PC에서 같은 계정으로 로그인하면 같은 기록을 이어 씁니다.</p>") +
       '<p class="sync-line ' + esc(info.phase) + '" id="sync-status">' + esc(syncLine(info)) + "</p>" +
       '<div class="row"><button class="btn" type="button" data-act="sync-now">지금 맞추기</button><button class="btn ghost" type="button" data-act="sync-out">로그아웃</button></div></article>';
   }
@@ -2060,7 +2066,9 @@
   function welcomeSyncHtml() {
     if (!syncOn()) return "";
     const info = S.status();
-    return '<article class="card welcome-sync"><p class="muted">' + esc(info.email) + ' 로 로그인했습니다. 예전 주소에서 내보낸 기록 파일이 있다면 이름 대신 파일을 가져와도 됩니다.</p><div class="row"><label class="btn small">기록 파일 가져오기<input type="file" accept="application/json,.json" data-act="import" hidden></label><button class="btn ghost small" type="button" data-act="sync-out">다른 계정으로 로그인</button></div></article>';
+    return '<article class="card welcome-sync">' +
+      blurb("설명 보기", '<p class="muted">' + esc(info.email) + " 로 로그인했습니다. 예전 주소에서 내보낸 기록 파일이 있다면 이름 대신 파일을 가져와도 됩니다.</p>") +
+      '<div class="row"><label class="btn small">기록 파일 가져오기<input type="file" accept="application/json,.json" data-act="import" hidden></label><button class="btn ghost small" type="button" data-act="sync-out">다른 계정으로 로그인</button></div></article>';
   }
 
   function clearLocal() {
@@ -2331,7 +2339,9 @@
   }
 
   function welcomeHtml() {
-    return '<div class="welcome"><form class="card" data-act="welcome"><p class="eyebrow">개역한글 · 요한계시록</p><h1>하루 한 묶음, 천국의 길을 갑니다</h1><p class="lede">길이 맞는 만큼 읽고, 첫소리로 장·절을 맞춘 뒤 빈칸을 메우고, 힌트 없이 적습니다. 오늘 몫을 채우면 순례자가 한 걸음 나아갑니다.</p><label class="stack">뭐라고 부를까요<input class="textin" id="name" name="name" maxlength="16" placeholder="이름" autocomplete="name"></label>' +
+    return '<div class="welcome"><form class="card" data-act="welcome"><p class="eyebrow">개역한글 · 요한계시록</p><h1>하루 한 묶음, 천국의 길을 갑니다</h1>' +
+      blurb("설명 보기", '<p class="lede">길이 맞는 만큼 읽고, 첫소리로 장·절을 맞춘 뒤 빈칸을 메우고, 힌트 없이 적습니다. 오늘 몫을 채우면 순례자가 한 걸음 나아갑니다.</p>') +
+      '<label class="stack">뭐라고 부를까요<input class="textin" id="name" name="name" maxlength="16" placeholder="이름" autocomplete="name"></label>' +
       (ui.nameError ? '<p class="error">' + esc(ui.nameError) + "</p>" : "") +
       '<p><button class="btn gold" type="submit">암송을 시작할게요</button></p></form>' + welcomeSyncHtml() + "</div>";
   }
@@ -2366,14 +2376,20 @@
       '<section class="hero"><div><p class="eyebrow">오늘 암송 · ' + modeNote + (chars ? " · 한글 " + chars + "자" : "") + '</p><h2>' + esc(heroTitle) + "</h2><p class=\"muted\">" + esc(plan) + (due ? " · 먼저 복습 " + due + "절" : "") + '</p></div><button class="btn gold" type="button" data-act="start-daily">' + (ui.session && ui.session.phase !== "done" ? "이어하기" : goal === 0 ? "복습하러 가기" : "암송 시작") + "</button></section>" +
       '<article class="card adventure-card" style="margin-bottom:16px"><div class="stats-head"><div><p class="eyebrow">천국의 길</p><h3>' + (atEnd ? "보좌 앞에 섰습니다" : "순례 지도") + "</h3></div><p class=\"faint\">Day " + (state.adventureDay + 1) + " / " + path.length + "</p></div>" +
       '<div data-adv-slot>' + adventureMapHtml({ animate: !!ui.adventureWalk }) + "</div>" +
-      (atEnd ? '<p class="lede" style="margin-top:12px">어린양이 보좌에 계시니, 계시록의 길을 다 걸었습니다.</p>' : '<p class="muted" style="margin-top:10px">오늘 암송 몫을 채우면 한 칸 앞으로 갑니다.</p>') +
+      (atEnd
+        ? blurb("설명 보기", '<p class="lede" style="margin-top:12px">어린양이 보좌에 계시니, 계시록의 길을 다 걸었습니다.</p>')
+        : blurb("설명 보기", '<p class="muted" style="margin-top:10px">오늘 암송 몫을 채우면 한 칸 앞으로 갑니다.</p>')) +
       "</article>" +
-      '<article class="card" style="margin-bottom:16px"><div class="stats-head"><div><p class="eyebrow">암송 놀이</p><h3>계시록 슬레이 · 성경전서 카드</h3></div><button class="btn" type="button" data-act="nav" data-page="games">놀이 열기</button></div><p class="muted">계시록 슬레이와 성경전서 카드 로그. 이기면 Floor·구절이 앞으로 갑니다.</p></article>' +
+      '<article class="card" style="margin-bottom:16px"><div class="stats-head"><div><p class="eyebrow">암송 놀이</p><h3>계시록 슬레이 · 성경전서 카드</h3></div><button class="btn" type="button" data-act="nav" data-page="games">놀이 열기</button></div>' +
+      blurb("설명 보기", '<p class="muted">계시록 슬레이와 성경전서 카드 로그. 이기면 Floor·구절이 앞으로 갑니다.</p>') +
+      "</article>" +
       '<div class="grid-2"><article class="card"><h3>오늘의 기도</h3><div class="prayer-row">' + prayerButtons() + '</div><p class="muted">세 번을 채운 날 ' + prayerStreak() + '일</p>' + weekDots() + '</article>' +
-      '<article class="card pick"><p class="eyebrow">오늘 마음에 둘 구절</p>' + (pick ? '<p class="faint">' + esc(refText(pick.id)) + (E.MARKS[pick.id] ? " · " + esc(E.MARKS[pick.id]) : "") + '</p><blockquote>「' + esc(pick.text) + '」</blockquote><p class="why">' + esc(pickReason) + '</p><button class="btn" type="button" data-act="open-pick">' + ((state.cards[pick.id]?.stage || 0) >= 3 ? "이 절 확인하기" : "오늘의 암송에서 만나기") + "</button>" : "") + "</article></div>" +
+      '<article class="card pick"><p class="eyebrow">오늘 마음에 둘 구절</p>' + (pick ? '<p class="faint">' + esc(refText(pick.id)) + (E.MARKS[pick.id] ? " · " + esc(E.MARKS[pick.id]) : "") + '</p><blockquote>「' + esc(pick.text) + '」</blockquote>' +
+      (pickReason ? blurb("설명 보기", '<p class="why">' + esc(pickReason) + "</p>") : "") +
+      '<button class="btn" type="button" data-act="open-pick">' + ((state.cards[pick.id]?.stage || 0) >= 3 ? "이 절 확인하기" : "오늘의 암송에서 만나기") + "</button>" : "") + "</article></div>" +
       '<article class="card"><h3>켜진 등잔</h3><div class="lamps">' + lampsHtml() + '</div><p>' + known + " / " + list.length + "절 · 새긴 글자 " + letters.toLocaleString("ko-KR") + '</p><div class="meter"><span style="--w:' + (known / list.length * 100) + '%"></span></div><div class="stones">' + stonesHtml() + '</div><div class="xpbar" style="margin-top:14px"><span style="--w:' + (info.into / info.span * 100) + '%"></span></div><p class="faint">Lv.' + info.level + " " + esc(info.title) + " · 오늘 " + day().xp + "점</p></article>" +
       '<article class="card" style="margin-top:16px"><h3>오늘의 발자국</h3>' + footHtml() + "</article>" +
-      '<p class="note">본문은 개역한글입니다. ' + (syncOn() ? "암송 기록, 기도, 일기는 계정에 저장되어 어느 기기에서든 이어집니다." : "암송 기록, 기도, 일기는 이 브라우저 안에만 쌓입니다.") + "</p>";
+      blurb("안내", '<p class="note">본문은 개역한글입니다. ' + (syncOn() ? "암송 기록, 기도, 일기는 계정에 저장되어 어느 기기에서든 이어집니다." : "암송 기록, 기도, 일기는 이 브라우저 안에만 쌓입니다.") + "</p>");
   }
 
   function prayerButtons() {
@@ -2477,12 +2493,15 @@
       ["7", "섞기", "다른 절과 섞어 물어 순서 단서에만 기대지 않게 합니다."],
       ["8", "장 전체와 지키기", "한 장을 다 외우면 전체 시험이 열리고, 외운 장은 등불이 흔들릴 때 다시 꺼냅니다."]
     ];
-    return '<p class="eyebrow">오늘의 길 · ' + modeLabel + '</p><h1>천국의 길을 새기는 날</h1><p class="lede">' + (due ? "밀린 복습 " + due + "절을 먼저 한 뒤, " : "") + (goal ? "새 절 " + (goal - Math.min(passed, goal)) + "절이 남아 있습니다." : "새 절은 모두 한 번씩 통과했습니다. 복습과 장 지키기로 불을 유지합니다.") + "</p>" +
+    return '<p class="eyebrow">오늘의 길 · ' + modeLabel + '</p><h1>천국의 길을 새기는 날</h1>' +
+      blurb("설명 보기", '<p class="lede">' + (due ? "밀린 복습 " + due + "절을 먼저 한 뒤, " : "") + (goal ? "새 절 " + (goal - Math.min(passed, goal)) + "절이 남아 있습니다." : "새 절은 모두 한 번씩 통과했습니다. 복습과 장 지키기로 불을 유지합니다.") + "</p>") +
       '<article class="card adventure-card" style="margin-bottom:16px"><p class="eyebrow">천국의 길</p><div data-adv-slot>' + adventureMapHtml({}) + "</div></article>" +
       '<article class="card"><h3>오늘 만날 절</h3>' + (upcoming.length ? upcoming.map((verse) => '<p class="list-verse"><b>' + esc(refText(verse.id)) + "</b> " + esc(E.words(verse.text).slice(0, 8).join(" ")) + "…</p>").join("") : '<p class="muted">새로 열 절이 없습니다.</p>') +
       '<p><button class="btn gold" type="button" data-act="start-daily">' + (ui.session && ui.session.phase !== "done" ? "이어하기" : "시작") + "</button></p></article>" +
-      '<article class="card" style="margin-top:16px"><h3>암송 놀이</h3><p class="muted">계시록 슬레이와 성경전서 카드 로그. 진행도가 저장됩니다.</p><p><button class="btn" type="button" data-act="nav" data-page="games">미니게임 열기</button></p></article>' +
-      '<article class="card" style="margin-top:16px"><h3>왜 이 순서인가요</h3><div class="methods">' + methods.map((item) => "<div><b>" + item[0] + "</b><p><strong>" + item[1] + "</strong><br><span class=\"muted\">" + item[2] + "</span></p></div>").join("") + "</div></article>";
+      '<article class="card" style="margin-top:16px"><h3>암송 놀이</h3>' +
+      blurb("설명 보기", '<p class="muted">계시록 슬레이와 성경전서 카드 로그. 진행도가 저장됩니다.</p>') +
+      '<p><button class="btn" type="button" data-act="nav" data-page="games">미니게임 열기</button></p></article>' +
+      '<details class="game-rules card" style="margin-top:16px"><summary>왜 이 순서인가요</summary><div class="methods">' + methods.map((item) => "<div><b>" + item[0] + "</b><p><strong>" + item[1] + "</strong><br><span class=\"muted\">" + item[2] + "</span></p></div>").join("") + "</div></details>";
   }
 
   function gamesHtml() {
@@ -2492,13 +2511,16 @@
   function reviewHtml() {
     const due = dueVerses();
     const keepers = E.CHAPTER_META.filter((meta) => chapterProgress(meta.chapter).known >= 3);
-    return '<p class="eyebrow">간격 복습</p><h1>잊기 전에 다시</h1><p class="lede">통과한 절은 1일, 3일, 7일 뒤에 다시 나옵니다. 맞으면 간격이 늘어나고, 흔들리면 오늘 안으로 돌아옵니다.</p>' +
+    return '<p class="eyebrow">간격 복습</p><h1>잊기 전에 다시</h1>' +
+      blurb("설명 보기", '<p class="lede">통과한 절은 1일, 3일, 7일 뒤에 다시 나옵니다. 맞으면 간격이 늘어나고, 흔들리면 오늘 안으로 돌아옵니다.</p>') +
       '<article class="card"><h3>오늘 복습 ' + due.length + '절</h3>' + (due.length ? '<button class="btn gold" type="button" data-act="review-due">복습 시작</button>' : '<p class="muted">오늘 밀린 복습은 없습니다.</p>') +
       due.slice(0, 12).map((verse) => {
         const card = state.cards[verse.id];
         return '<p class="list-verse"><b>' + esc(refText(verse.id)) + "</b> <span class=\"faint\">쉬움 " + card.ease.toFixed(2) + " · " + (card.due < today() ? "밀림" : "오늘") + "</span></p>";
       }).join("") + "</article>" +
-      '<article class="card" style="margin-top:16px"><h3>외운 장 지키기</h3><p class="muted">이미 붙은 절만 골라, 약한 것부터 다섯 절을 다시 묻습니다.</p><div class="row"><button class="btn" type="button" data-act="spot" data-ch="all"' + (knownCount() ? "" : " disabled") + ">모든 외운 절 섞기</button>" +
+      '<article class="card" style="margin-top:16px"><h3>외운 장 지키기</h3>' +
+      blurb("설명 보기", '<p class="muted">이미 붙은 절만 골라, 약한 것부터 다섯 절을 다시 묻습니다.</p>') +
+      '<div class="row"><button class="btn" type="button" data-act="spot" data-ch="all"' + (knownCount() ? "" : " disabled") + ">모든 외운 절 섞기</button>" +
       keepers.map((meta) => '<button class="btn small" type="button" data-act="spot" data-ch="' + meta.chapter + '">' + meta.chapter + "장</button>").join("") +
       "</div></article>";
   }
@@ -2520,7 +2542,9 @@
         '<button class="btn small" type="button" data-act="spot" data-ch="' + meta.chapter + '"' + (prog.known >= 3 ? "" : " disabled") + ">지키기</button>" +
         '<button class="btn small" type="button" data-act="place" data-ch="' + meta.chapter + '">' + (rec.passed ? "다시 확인" : "이미 외움") + "</button></div></article>";
     }).join("");
-    return '<p class="eyebrow">스물두 장</p><h1>봉인할 장</h1><p class="lede">전 절 외우기로 한 장을 한 번에 떠올려 보고, 순서대로 새기면 장 시험이 열립니다. 이미 외운 장은 확인을 통과하면 봉인되고, 사흘 뒤에 다시 복습으로 돌아옵니다.</p><div class="chapters">' + cards + "</div>";
+    return '<p class="eyebrow">스물두 장</p><h1>봉인할 장</h1>' +
+      blurb("설명 보기", '<p class="lede">전 절 외우기로 한 장을 한 번에 떠올려 보고, 순서대로 새기면 장 시험이 열립니다. 이미 외운 장은 확인을 통과하면 봉인되고, 사흘 뒤에 다시 복습으로 돌아옵니다.</p>') +
+      '<div class="chapters">' + cards + "</div>";
   }
 
   function readHtml() {
@@ -2533,7 +2557,9 @@
       const card = state.cards[verse.id];
       return '<div class="verse ' + (verse.id === ui.highlight ? "focus" : "") + " " + (status.key === "firm" || status.key === "review" ? "known" : "") + '" id="v-' + verse.chapter + "-" + verse.verse + '"><sup>' + verse.verse + '</sup><div class="verse-body"><div class="verse-line"><p>' + esc(verse.text) + "</p>" + earButton(verse.id) + '</div><p class="faint">' + esc(status.label) + (card && card.stage >= 3 ? " · 다음 " + prettyDate(card.due) : "") + (E.MARKS[verse.id] ? " · " + esc(E.MARKS[verse.id]) : "") + "</p></div></div>";
     }).join("");
-    return '<p class="eyebrow">개역한글</p><h1>' + chapter + "장 · " + esc(meta.title) + "</h1><p class=\"lede\">" + esc(meta.scene) + '</p><div class="ch-jumps">' + jumps + '</div>' +
+    return '<p class="eyebrow">개역한글</p><h1>' + chapter + "장 · " + esc(meta.title) + "</h1>" +
+      blurb("장면", '<p class="lede">' + esc(meta.scene) + "</p>") +
+      '<div class="ch-jumps">' + jumps + "</div>" +
       '<p class="row" style="margin-bottom:12px"><button class="btn gold" type="button" data-act="chapter-recite" data-ch="' + chapter + '">전 절 한 번에 외우기</button></p>' +
       '<article class="card reader">' + body + "</article>";
   }
@@ -2587,22 +2613,36 @@
     const totalSeconds = Object.values(state.days).reduce((sum, log) => sum + (log.seconds || 0), 0);
     return '<div class="stats-head"><div><p class="eyebrow">쌓인 만큼</p><h1>기록</h1></div><div class="range"><button type="button" class="btn small ' + (ui.range === 14 ? "on" : "") + '" data-act="range" data-n="14">14일</button><button type="button" class="btn small ' + (ui.range === 30 ? "on" : "") + '" data-act="range" data-n="30">30일</button></div></div>' +
       '<section class="tiles"><article class="card tile"><span>연속</span><strong>' + activeStreak() + '일</strong><em class="faint">가장 길게 ' + longestStreak() + '일</em></article><article class="card tile"><span>외운 절</span><strong>' + knownCount() + '</strong><em class="faint">/ ' + list.length + '</em></article><article class="card tile"><span>전체 기도</span><strong>' + Math.round((possible ? got / possible : 0) * 100) + '%</strong><em class="faint">' + got + "/" + possible + '</em></article><article class="card tile"><span>머문 시간</span><strong>' + formatMinutes(totalSeconds) + '</strong><em class="faint">Lv.' + info.level + " " + esc(info.title) + "</em></article></section>" +
-      '<article class="card" style="margin-bottom:16px"><div class="stats-head"><h3>기도</h3>' + donut(possible ? got / possible : 0, "누적") + '</div><p class="muted">오전 · 한낮 · 저녁. 채운 자리는 올라오고, 빈 자리는 낮게 남습니다.</p>' + prayerChart(prayerDays) + '<p class="legend"><span><i class="morning"></i>오전</span><span><i class="noon"></i>정오</span><span><i class="evening"></i>저녁</span></p><p class="faint">세 번을 채운 연속 ' + prayerStreak() + "일</p></article>" +
+      '<article class="card" style="margin-bottom:16px"><div class="stats-head"><h3>기도</h3>' + donut(possible ? got / possible : 0, "누적") + "</div>" +
+      blurb("설명 보기", '<p class="muted">오전 · 한낮 · 저녁. 채운 자리는 올라오고, 빈 자리는 낮게 남습니다.</p>') +
+      prayerChart(prayerDays) + '<p class="legend"><span><i class="morning"></i>오전</span><span><i class="noon"></i>정오</span><span><i class="evening"></i>저녁</span></p><p class="faint">세 번을 채운 연속 ' + prayerStreak() + "일</p></article>" +
       '<article class="card" style="margin-bottom:16px"><h3>외운 절 누적</h3>' + lineChart(mastery) + "</article>" +
-      '<article class="card" style="margin-bottom:16px"><h3>맞힌 비율</h3>' + lineChart(accuracy, true) + '<p class="faint">그 날 확인한 문제가 있을 때만 점이 생깁니다.</p></article>' +
+      '<article class="card" style="margin-bottom:16px"><h3>맞힌 비율</h3>' + lineChart(accuracy, true) +
+      blurb("설명 보기", '<p class="faint">그 날 확인한 문제가 있을 때만 점이 생깁니다.</p>') +
+      "</article>" +
       '<article class="card" style="margin-bottom:16px"><h3>머문 시간</h3>' + barChart(usage.map((item) => ({ v: item.v, tick: Number(item.key.slice(8)), label: item.key + " " + Math.round(item.v) + "분" }))) + "</article>" +
-      '<article class="card" style="margin-bottom:16px"><h3>사용한 날</h3><div class="heat">' + heatHtml() + '</div><p class="faint">색이 진할수록 그 날의 점수, 곧 암송하고 기도하고 기록한 양이 큽니다.</p></article>' +
+      '<article class="card" style="margin-bottom:16px"><h3>사용한 날</h3><div class="heat">' + heatHtml() + "</div>" +
+      blurb("설명 보기", '<p class="faint">색이 진할수록 그 날의 점수, 곧 암송하고 기도하고 기록한 양이 큽니다.</p>') +
+      "</article>" +
       installCardHtml() +
-      '<article class="card" style="margin-bottom:16px"><h3>하루 암송 분량</h3><p class="faint">기본은 한글 길이에 맞춘 하루 묶음으로, 계시록이 약 80일에 가깝게 끝나도록 잡습니다. 고정 5절을 고르면 예전처럼 하루 다섯 절입니다. 천국의 길 칸 수는 선택한 방식의 묶음 수에 맞춰집니다.</p><div class="row">' +
+      '<article class="card" style="margin-bottom:16px"><h3>하루 암송 분량</h3>' +
+      blurb("설명 보기", '<p class="faint">기본은 한글 길이에 맞춘 하루 묶음으로, 계시록이 약 80일에 가깝게 끝나도록 잡습니다. 고정 5절을 고르면 예전처럼 하루 다섯 절입니다. 천국의 길 칸 수는 선택한 방식의 묶음 수에 맞춰집니다.</p>') +
+      '<div class="row">' +
       [["flex", "길이 맞춤", "약 80일 · 한글 묶음"], ["fixed5", "고정 5절", "하루 다섯 절"]].map(([key, name, info]) => '<button class="btn ' + (dailyMode() === key ? "gold" : "ghost") + '" type="button" data-act="daily-mode" data-mode="' + key + '" aria-pressed="' + (dailyMode() === key) + '">' + name + '<br><small class="faint">' + info + "</small></button>").join("") +
       '</div><p class="faint" style="margin-top:10px">지금 길이는 약 ' + dailyPacks().length + "일 여정입니다.</p></article>" +
       '<article class="card" style="margin-bottom:16px"><h3>읽는 목소리</h3><p class="faint" id="voice-note">' + esc(voiceNote()) + '</p><div class="row"><select class="voice" data-act="voice">' + voiceOptionsHtml() + '</select><button class="btn" type="button" data-act="voice-sample">들어 보기</button></div></article>' +
-      '<article class="card" style="margin-bottom:16px"><h3>음성입력 정확도</h3><p class="faint">Chrome·Edge에서는 브라우저의 음성인식을 먼저 씁니다. 그것을 쓸 수 없을 때 이 기기 안의 음성 모델이 받아 적습니다.</p><div class="row">' +
+      '<article class="card" style="margin-bottom:16px"><h3>음성입력 정확도</h3>' +
+      blurb("설명 보기", '<p class="faint">Chrome·Edge에서는 브라우저의 음성인식을 먼저 씁니다. 그것을 쓸 수 없을 때 이 기기 안의 음성 모델이 받아 적습니다.</p>') +
+      '<div class="row">' +
       [["base", "빠르게 · 기본", "처음 한 번 약 73MB"], ["small", "정확도 우선", "처음 한 번 약 238MB · 받아 적기 2~3배 느림"]].map(([key, name, info]) => '<button class="btn ' + ((state.earModel || "base") === key ? "gold" : "ghost") + '" type="button" data-act="ear-model" data-model="' + key + '" aria-pressed="' + ((state.earModel || "base") === key) + '">' + name + '<br><small class="faint">' + info + "</small></button>").join("") + "</div></article>" +
       syncCardHtml() +
-      '<article class="card" style="margin-bottom:16px"><h3>기록 파일</h3><p class="faint">' + "계정과 별도로 지금 기록을 파일로 보관할 수 있습니다. 예전 주소에서 내보낸 파일을 가져오면 계정의 기록이 그 파일로 바뀝니다." + '</p><div class="row"><button class="btn" type="button" data-act="export">기록 내보내기</button><label class="btn ghost">기록 가져오기<input type="file" accept="application/json,.json" data-act="import" hidden></label></div></article>' +
+      '<article class="card" style="margin-bottom:16px"><h3>기록 파일</h3>' +
+      blurb("설명 보기", '<p class="faint">계정과 별도로 지금 기록을 파일로 보관할 수 있습니다. 예전 주소에서 내보낸 파일을 가져오면 계정의 기록이 그 파일로 바뀝니다.</p>') +
+      '<div class="row"><button class="btn" type="button" data-act="export">기록 내보내기</button><label class="btn ghost">기록 가져오기<input type="file" accept="application/json,.json" data-act="import" hidden></label></div></article>' +
       '<article class="card"><h3>이름</h3><form data-act="rename" class="row"><input class="textin" name="name" value="' + esc(state.name) + '" maxlength="16"><button class="btn" type="submit">바꾸기</button></form>' +
-      '<form data-act="reset" style="margin-top:18px"><p class="faint">기록을 모두 지우려면 초기화라고 적고 버튼을 누르세요.</p><div class="row"><input class="textin" name="word" placeholder="초기화"><button class="btn" type="submit">기록 지우기</button></div></form></article>';
+      '<form data-act="reset" style="margin-top:18px">' +
+      blurb("설명 보기", '<p class="faint">기록을 모두 지우려면 초기화라고 적고 버튼을 누르세요.</p>') +
+      '<div class="row"><input class="textin" name="word" placeholder="초기화"><button class="btn" type="submit">기록 지우기</button></div></form></article>';
   }
 
   let installPrompt = null;
@@ -2612,17 +2652,19 @@
   }
 
   function installCardHtml() {
-    let body;
+    let tip;
+    let action = "";
     if (standalone()) {
-      body = '<p class="faint">지금 앱으로 열려 있습니다. 홈 화면의 Walking Bible 아이콘으로 바로 들어오세요.</p>';
+      tip = '<p class="faint">지금 앱으로 열려 있습니다. 홈 화면의 Walking Bible 아이콘으로 바로 들어오세요.</p>';
     } else if (installPrompt) {
-      body = '<p class="faint">홈 화면에 아이콘을 두고 주소창 없이 앱처럼 엽니다. 한 번 연 화면과 계시록 본문은 인터넷이 끊겨도 열립니다.</p><div class="row"><button class="btn gold" type="button" data-act="install">앱으로 설치</button></div>';
+      tip = '<p class="faint">홈 화면에 아이콘을 두고 주소창 없이 앱처럼 엽니다. 한 번 연 화면과 계시록 본문은 인터넷이 끊겨도 열립니다.</p>';
+      action = '<div class="row"><button class="btn gold" type="button" data-act="install">앱으로 설치</button></div>';
     } else if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
-      body = '<p class="faint">Safari 아래쪽의 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 쓸 수 있습니다.</p>';
+      tip = '<p class="faint">Safari 아래쪽의 공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르면 앱처럼 쓸 수 있습니다.</p>';
     } else {
-      body = '<p class="faint">Chrome이나 Edge 주소창 오른쪽의 설치 아이콘, 또는 메뉴의 <b>앱 설치</b>·<b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있습니다.</p>';
+      tip = '<p class="faint">Chrome이나 Edge 주소창 오른쪽의 설치 아이콘, 또는 메뉴의 <b>앱 설치</b>·<b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있습니다.</p>';
     }
-    return '<article class="card" style="margin-bottom:16px"><h3>앱으로 쓰기</h3>' + body + "</article>";
+    return '<article class="card" style="margin-bottom:16px"><h3>앱으로 쓰기</h3>' + blurb("설명 보기", tip) + action + "</article>";
   }
 
   async function installApp() {
@@ -2746,7 +2788,9 @@
 
   function shell(session, body) {
     const meta = sessionMeta();
-    return '<div class="panel"><div class="progress-label"><span>' + esc(meta.label) + '</span><span id="study-time">' + formatMinutes(day().seconds) + '</span></div><div class="meter"><span style="--w:' + meta.pct + '%"></span></div><article class="card">' + body + '<p class="help">' + esc(meta.help) + "</p></article></div>";
+    return '<div class="panel"><div class="progress-label"><span>' + esc(meta.label) + '</span><span id="study-time">' + formatMinutes(day().seconds) + '</span></div><div class="meter"><span style="--w:' + meta.pct + '%"></span></div><article class="card">' + body +
+      blurb("도움말", '<p class="help">' + esc(meta.help) + "</p>") +
+      "</article></div>";
   }
 
   function readStep() {
@@ -2801,11 +2845,14 @@
     if (!question) return '<p>문제가 없습니다.</p><button class="btn" type="button" data-act="nav" data-page="home">돌아가기</button>';
     ensureOrder();
     if (question.kind === "full") {
-      return "<h2>" + esc(refText(question.id)) + '</h2><p class="help">개역한글 표기 그대로 적어 보세요. 말로 넣은 표기는 이 절에 맞게 고칩니다. ' + esc(dictateHint()) + '</p><form data-act="answer-full"><textarea name="text" rows="5" autocomplete="off" spellcheck="false" placeholder="본문을 적어 보세요"' + (question.draftSpoken ? ' data-spoken="1"' : "") + ">" + esc(question.draft || "") + "</textarea>" + actions() + "</form>";
+      return "<h2>" + esc(refText(question.id)) + "</h2>" +
+        blurb("도움말", '<p class="help">개역한글 표기 그대로 적어 보세요. 말로 넣은 표기는 이 절에 맞게 고칩니다. ' + esc(dictateHint()) + "</p>") +
+        '<form data-act="answer-full"><textarea name="text" rows="5" autocomplete="off" spellcheck="false" placeholder="본문을 적어 보세요"' + (question.draftSpoken ? ' data-spoken="1"' : "") + ">" + esc(question.draft || "") + "</textarea>" + actions() + "</form>";
     }
     if (question.kind === "opening") {
       const prev = map.get(question.from);
-      return '<p class="help">앞 절입니다. 다음 절의 처음 여섯 단어를 적어 보세요.</p><div class="paper"><p>' + esc(prev.text) + '</p></div><form data-act="answer-opening"><textarea name="text" rows="3" autocomplete="off" spellcheck="false" placeholder="다음 절의 시작"' + (question.draftSpoken ? ' data-spoken="1"' : "") + ">" + esc(question.draft || "") + "</textarea>" + actions() + "</form>";
+      return blurb("도움말", '<p class="help">앞 절입니다. 다음 절의 처음 여섯 단어를 적어 보세요.</p>') +
+        '<div class="paper"><p>' + esc(prev.text) + '</p></div><form data-act="answer-opening"><textarea name="text" rows="3" autocomplete="off" spellcheck="false" placeholder="다음 절의 시작"' + (question.draftSpoken ? ' data-spoken="1"' : "") + ">" + esc(question.draft || "") + "</textarea>" + actions() + "</form>";
     }
     if (question.kind === "blanks") {
       const line = clozeLine(map.get(question.id).text, question.units, (unit, n) => {
@@ -2814,11 +2861,13 @@
         return '<input class="blank-input" name="u' + n + '" autocomplete="off" spellcheck="false" aria-label="빈칸 ' + (n + 1) + '" placeholder="' + esc(cue) + '" style="--len:' + Math.max(2, unit.answer.length) + '" value="' + esc(value) + '"' + (question.draftSpoken ? ' data-spoken="1"' : "") + ">";
       });
       const hint = '<button class="btn ghost" type="button" data-act="cloze-hint"' + (question.hinted ? " disabled" : "") + ">힌트</button>";
-      return "<h2>" + esc(refText(question.id)) + '</h2><p class="help">조사와 어미는 남겨 두었습니다. ○ 하나가 한 글자이고, 힌트를 누르면 첫 소리가 보입니다.</p><form data-act="blanks"><div class="paper"><p class="scripture">' + line + "</p></div>" + actions(hint) + "</form>";
+      return "<h2>" + esc(refText(question.id)) + "</h2>" +
+        blurb("도움말", '<p class="help">조사와 어미는 남겨 두었습니다. ○ 하나가 한 글자이고, 힌트를 누르면 첫 소리가 보입니다.</p>') +
+        '<form data-act="blanks"><div class="paper"><p class="scripture">' + line + "</p></div>" + actions(hint) + "</form>";
     }
     if (question.kind === "locate") {
       const verse = map.get(question.id);
-      return '<p class="help">이 본문의 위치는 어디인가요?</p><div class="paper"><p class="scripture">' + esc(verse.text) + '</p></div><div class="choices">' +
+      return "<h2>이 본문의 위치는 어디인가요?</h2><div class=\"paper\"><p class=\"scripture\">" + esc(verse.text) + '</p></div><div class="choices">' +
         question.choices.map((id) => '<button type="button" data-act="locate" data-choice="' + id + '">' + esc(refText(id)) + "</button>").join("") + "</div>";
     }
     const picked = ui.session.orderPicked;
@@ -2828,7 +2877,9 @@
       return '<button type="button" class="pill" data-act="unorder" data-pos="' + pos + '">' + esc(item.phrase) + "</button>";
     }).join("");
     const bank = remain.map((item) => '<button type="button" class="pill" data-act="take-order" data-id="' + item.id + '">' + esc(item.phrase) + "</button>").join("");
-    return '<h2>순서</h2><p class="help">처음 몇 단어를 보고, 장에 나오는 순서대로 놓아 보세요.</p><form data-act="order"><div class="answer-row">' + (answer || '<span class="faint">여기로 옮깁니다</span>') + '</div><div class="bank">' + bank + '</div><div class="actions"><button class="btn gold" type="submit"' + (picked.length === question.items.length ? "" : " disabled") + ">확인</button></div></form>";
+    return "<h2>순서</h2>" +
+      blurb("도움말", '<p class="help">처음 몇 단어를 보고, 장에 나오는 순서대로 놓아 보세요.</p>') +
+      '<form data-act="order"><div class="answer-row">' + (answer || '<span class="faint">여기로 옮깁니다</span>') + '</div><div class="bank">' + bank + '</div><div class="actions"><button class="btn gold" type="submit"' + (picked.length === question.items.length ? "" : " disabled") + ">확인</button></div></form>";
   }
 
   function ensureOrder() {
