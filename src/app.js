@@ -31,7 +31,7 @@
     return '<details class="game-rules"><summary>' + label + "</summary>" + inner + "</details>";
   }
 
-  const THEME_COLORS = { morning: "#7ebdd8", day: "#2f9eb0", evening: "#0b1c45" };
+  const THEME_COLORS = { morning: "#f2f4f6", day: "#f2f4f6", evening: "#0f1419" };
 
   let timer = 0;
   let stamp = "";
