@@ -69,6 +69,8 @@
   --radius-sm: 12px;
   --radius-pill: 999px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* bezier.out-like */
+  --ease-inout: cubic-bezier(0.45, 0, 0.55, 1);
+  --motion-snap: 110ms;
   --tap: 0.97;
   font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   color: var(--ink);
@@ -230,7 +232,11 @@ html[data-theme="evening"] .search:focus-within { background: var(--glass-strong
   padding: 14px 16px; color: var(--ink); min-height: 48px;
 }
 .results button:last-child { border-bottom: 0; }
-.results button:hover { background: var(--fill); }
+.results button:hover,
+.results button:focus-visible {
+  background: color-mix(in srgb, var(--blue-500) 8%, var(--fill));
+  box-shadow: inset 0 0 0 2px var(--blue-500);
+}
 .results b { display: block; font-size: 13px; margin-bottom: 3px; color: var(--blue-500); }
 .results span { color: var(--muted); }
 .results-note { margin: 0; padding: 12px 16px; font-size: 13px; color: var(--faint); border-bottom: 1px solid var(--line); background: var(--fill); }
@@ -251,6 +257,62 @@ html[data-theme="evening"] .hero { background: var(--glass); }
 .card { padding: 20px; }
 .card h3 { margin: 0 0 12px; font-size: 17px; }
 
+/* Toss-feel interactive: snappy ~2px blue border + synced soft tint */
+.card-interactive {
+  border-width: 2px;
+  border-color: var(--line);
+  transition:
+    border-color var(--motion-snap) var(--ease-out),
+    background-color var(--motion-snap) var(--ease-out),
+    transform 0.12s var(--ease-out);
+}
+.card-interactive:hover,
+.card-interactive:focus-within,
+.card-interactive.is-press {
+  border-color: var(--blue-500);
+}
+.card-interactive.is-press { transform: scale(0.995); }
+.card-interactive .card-tint {
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  transition: background-color var(--motion-snap) var(--ease-out);
+}
+.card-interactive:hover .card-tint,
+.card-interactive:focus-within .card-tint,
+.card-interactive.is-press .card-tint {
+  background: color-mix(in srgb, var(--blue-500) 14%, var(--fill));
+}
+.card-interactive:hover .adv-map,
+.card-interactive:focus-within .adv-map,
+.card-interactive.is-press .adv-map {
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--blue-500) 10%, transparent);
+}
+.row-interactive {
+  border-radius: var(--radius-sm);
+  transition: box-shadow var(--motion-snap) var(--ease-out), background-color var(--motion-snap) var(--ease-out);
+}
+.row-interactive:hover,
+.row-interactive:focus-visible,
+.row-interactive.is-press {
+  box-shadow: inset 0 0 0 2px var(--blue-500);
+  background: color-mix(in srgb, var(--blue-500) 8%, transparent);
+}
+.count-up { font-variant-numeric: tabular-nums; font-weight: inherit; }
+.attention-pulse {
+  animation: attention-fill 3.4s var(--ease-inout) infinite;
+}
+@keyframes attention-fill {
+  0%, 100% { background-color: rgba(255, 255, 255, 0.94); }
+  50% { background-color: color-mix(in srgb, var(--blue-500) 16%, #ffffff); }
+}
+html[data-theme="evening"] .attention-pulse {
+  animation-name: attention-fill-dark;
+}
+@keyframes attention-fill-dark {
+  0%, 100% { background-color: rgba(28, 35, 49, 0.92); }
+  50% { background-color: color-mix(in srgb, var(--blue-500) 22%, #1c2331); }
+}
+
 .adventure-card { overflow: hidden; }
 .adventure-card h3 { margin-bottom: 8px; }
 .adv-map {
@@ -263,7 +325,18 @@ html[data-theme="evening"] .hero { background: var(--glass); }
 html[data-theme="evening"] .adv-map {
   background: linear-gradient(180deg, #1a2740 0%, #212b41 100%);
 }
-.adv-map svg { display: block; width: 100%; height: auto; min-height: 240px; background: transparent; }
+.adv-map svg { display: block; width: 100%; height: auto; min-height: 240px; background: transparent; transition: box-shadow var(--motion-snap) var(--ease-out); }
+.adv-path-trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.adv-path-trace.is-draw {
+  animation: adv-trace 1.35s var(--ease-inout) forwards;
+}
+@keyframes adv-trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
 .adv-badge {
   position: absolute;
   left: 12px;
@@ -350,6 +423,7 @@ html[data-theme="evening"] .base { background: rgba(214, 224, 250, 0.55); }
 @keyframes pulse { 50% { opacity: 0.25; } }
 
 .foot { display: flex; flex-direction: column; }
+.foot button.row-interactive { border-radius: 0; }
 .foot button {
   display: flex; justify-content: space-between; gap: 12px; align-items: center;
   background: none; border: 0; border-top: 1px solid var(--line); padding: 16px 2px; text-align: left; min-height: 52px;
@@ -526,8 +600,15 @@ html[data-theme="evening"] .avatar { background: rgba(71, 134, 235, 0.22); }
 .post[data-mood="기쁨"] { box-shadow: inset 3px 0 0 var(--ember); }
 
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.tile.card-interactive { padding: 18px; }
 .tile strong { display: block; font-size: 28px; letter-spacing: -0.03em; margin-top: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tile span { color: var(--muted); font-size: 13px; }
+.tile .card-tint {
+  margin: 10px 0 0;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--fill);
+}
 .range { display: flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--fill); border: 1px solid var(--line); }
 .range .btn { border: 0; background: transparent; border-radius: 8px; padding: 6px 14px; min-height: 36px; }
 .range button.on { background: var(--white); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
@@ -617,10 +698,37 @@ html[data-theme="evening"] .range button.on { background: var(--fill-hover); box
   gap: 12px;
   margin-top: 8px;
 }
-.game-pick { text-align: left; cursor: pointer; transition: transform 0.12s var(--ease-out), border-color 0.18s; }
-.game-pick:active { transform: scale(0.99); }
+.game-pick { text-align: left; cursor: pointer; }
 .game-pick h3 { margin-bottom: 8px; }
 .game-pick .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.game-pick .card-wire {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  transition: background-color var(--motion-snap) var(--ease-out);
+}
+.game-pick .card-wire i {
+  display: block;
+  height: 28px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--grey-400) 55%, var(--fill));
+  transition: background-color var(--motion-snap) var(--ease-out);
+}
+.game-pick .card-wire i:last-child { height: 48px; grid-row: span 2; }
+.game-pick:hover .card-wire,
+.game-pick:focus-within .card-wire,
+.game-pick.is-press .card-wire {
+  background: color-mix(in srgb, var(--blue-500) 12%, var(--fill));
+}
+.game-pick:hover .card-wire i,
+.game-pick:focus-within .card-wire i,
+.game-pick.is-press .card-wire i {
+  background: color-mix(in srgb, var(--blue-500) 28%, var(--fill));
+}
 .game-shell { max-width: 720px; }
 .game-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .game-stats { display: flex; gap: 14px; }
@@ -859,7 +967,10 @@ html[data-theme="evening"] .cards-hint-chunk { background: var(--glass-strong); 
   .ring { animation: none; stroke-dashoffset: calc(289 - 289 * var(--p)); }
   .bar > span.grow, .cluster i { animation: none; transform: none; }
   .stamp.in { animation: none; }
-  .btn, .slot, .links button, .game-pick { transition: none; }
+  .btn, .slot, .links button, .game-pick, .card-interactive, .row-interactive, .card-tint, .card-wire, .card-wire i, .adv-map { transition: none; }
+  .adv-path-trace, .adv-path-trace.is-draw { animation: none; stroke-dashoffset: 0; }
+  .attention-pulse { animation: none; }
+  .card-interactive.is-press { transform: none; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

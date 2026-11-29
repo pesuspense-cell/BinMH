@@ -182,12 +182,89 @@
     return true;
   }
 
+  function reducedMotion() {
+    try {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function easeInOut(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function countSpan(n, opts) {
+    const value = Number(n) || 0;
+    const suffix = (opts && opts.suffix) || "";
+    const prefix = (opts && opts.prefix) || "";
+    if (reducedMotion()) {
+      return prefix + value.toLocaleString("ko-KR") + suffix;
+    }
+    return '<span class="count-up" data-count="' + value + '" data-suffix="' + esc(suffix) + '" data-prefix="' + esc(prefix) + '">' +
+      prefix + "0" + suffix + "</span>";
+  }
+
+  function runCountUps(root) {
+    if (!root || reducedMotion()) return;
+    root.querySelectorAll(".count-up[data-count]").forEach((el) => {
+      if (el.dataset.counted === "1") return;
+      el.dataset.counted = "1";
+      const target = Number(el.dataset.count) || 0;
+      const suffix = el.dataset.suffix || "";
+      const prefix = el.dataset.prefix || "";
+      if (target === 0) {
+        el.textContent = prefix + "0" + suffix;
+        return;
+      }
+      const duration = Math.min(1100, 420 + Math.abs(target) * 18);
+      const start = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const shown = Math.round(target * easeOutCubic(t));
+        el.textContent = prefix + shown.toLocaleString("ko-KR") + suffix;
+        if (t < 1) requestAnimationFrame(frame);
+        else el.textContent = prefix + target.toLocaleString("ko-KR") + suffix;
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function wireInteractiveMotion(root) {
+    if (!root) return;
+    root.querySelectorAll(".card-interactive, .row-interactive").forEach((el) => {
+      if (el.dataset.motionWired === "1") return;
+      el.dataset.motionWired = "1";
+      const on = () => el.classList.add("is-press");
+      const off = () => el.classList.remove("is-press");
+      el.addEventListener("pointerdown", on);
+      el.addEventListener("pointerup", off);
+      el.addEventListener("pointerleave", off);
+      el.addEventListener("pointercancel", off);
+    });
+  }
+
+  function runPageMotions() {
+    const root = document.getElementById("app");
+    if (!root) return;
+    wireInteractiveMotion(root);
+    runCountUps(root);
+  }
+
   function adventureMapHtml(opts) {
     ensureAdventure();
     const path = adventurePath();
     const walk = ui.adventureWalk;
     const walking = !!(walk && opts && opts.animate);
-    const walkT = walking ? Math.min(1, (Date.now() - walk.started) / 1200) : 0;
+    let walkT = 0;
+    if (walking) {
+      const raw = Math.min(1, (Date.now() - walk.started) / 1200);
+      walkT = reducedMotion() ? 1 : easeInOut(raw);
+    }
     return A.mapHtml({
       path,
       day: walking ? walk.from : state.adventureDay,
@@ -199,7 +276,7 @@
   function tickAdventureWalk() {
     if (!ui.adventureWalk) return;
     const elapsed = Date.now() - ui.adventureWalk.started;
-    if (elapsed >= 1200) {
+    if (elapsed >= 1200 || reducedMotion()) {
       ui.adventureWalk = null;
       render();
       return;
@@ -2333,7 +2410,7 @@
     return '<header class="nav"><button class="brand" type="button" data-act="nav" data-page="home">' + logo() +
       '<span><strong>Walking Bible</strong><small>REVELATION</small></span></button><nav class="links" aria-label="메뉴">' +
       pages.map(([page, label, icon]) => '<button type="button" data-act="nav" data-page="' + page + '" class="' + (current === page ? "active" : "") + '"' + (current === page ? ' aria-current="page"' : "") + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + "</svg><span>" + label + "</span></button>").join("") +
-      '</nav><div class="nav-right"><span class="streak">연속 ' + activeStreak() + '일</span><span class="level">Lv.' + info.level + " " + esc(info.title) +
+      '</nav><div class="nav-right"><span class="streak">연속 ' + countSpan(activeStreak(), { suffix: "일" }) + '</span><span class="level">Lv.' + info.level + " " + esc(info.title) +
       '</span><span class="who">' + esc(state.name) + '</span><button class="btn gold" type="button" data-act="start-daily">' +
       (ui.session && ui.session.phase !== "done" ? "이어하기" : "오늘의 암송") + "</button></div></header>";
   }
@@ -2357,7 +2434,10 @@
     const plan = upcoming.length ? "계시록 " + upcoming[0].id + " – " + upcoming[upcoming.length - 1].id : "이제 외운 장을 지키는 자리입니다";
     const modeNote = dailyMode() === "fixed5" ? "고정 5절" : "길이 맞춤";
     const chars = pack ? pack.chars : 0;
-    const heroTitle = goal === 0 ? "새 절은 모두 통과했습니다" : goal + "절 중 " + Math.min(passed, goal) + "절";
+    const passedSafe = Math.min(passed, goal);
+    const heroTitle = goal === 0
+      ? "새 절은 모두 통과했습니다"
+      : countSpan(goal, { suffix: "절" }) + " 중 " + countSpan(passedSafe, { suffix: "절" });
     const pick = state.pick ? map.get(state.pick.id) : null;
     const pickCard = pick ? state.cards[pick.id] : null;
     const pickReason = pickCard && pickCard.stage >= 3 && pickCard.masteredOn === today()
@@ -2373,21 +2453,21 @@
     return '<p class="clock" id="clock"></p><h1>' + esc(hello.slice(0, cut + 1)) + "<br>" + esc(hello.slice(cut + 2)) + "</h1>" +
       '<label class="search"><span aria-hidden="true">⌕</span><input id="q" placeholder="성경 전서에서 찾기: 낱말, 요 3:16, 시 23, 계 21:4" value="' + esc(ui.query) + '" autocomplete="off"></label>' +
       '<div id="search-results">' + searchHtml(ui.query) + "</div>" +
-      '<section class="hero"><div><p class="eyebrow">오늘 암송 · ' + modeNote + (chars ? " · 한글 " + chars + "자" : "") + '</p><h2>' + esc(heroTitle) + "</h2><p class=\"muted\">" + esc(plan) + (due ? " · 먼저 복습 " + due + "절" : "") + '</p></div><button class="btn gold" type="button" data-act="start-daily">' + (ui.session && ui.session.phase !== "done" ? "이어하기" : goal === 0 ? "복습하러 가기" : "암송 시작") + "</button></section>" +
-      '<article class="card adventure-card" style="margin-bottom:16px"><div class="stats-head"><div><p class="eyebrow">천국의 길</p><h3>' + (atEnd ? "보좌 앞에 섰습니다" : "순례 지도") + "</h3></div><p class=\"faint\">Day " + (state.adventureDay + 1) + " / " + path.length + "</p></div>" +
+      '<section class="hero card-interactive"><div><p class="eyebrow">오늘 암송 · ' + modeNote + (chars ? " · 한글 " + chars + "자" : "") + '</p><h2>' + heroTitle + '</h2><p class="muted">' + esc(plan) + (due ? " · 먼저 복습 " + due + "절" : "") + '</p></div><button class="btn gold" type="button" data-act="start-daily">' + (ui.session && ui.session.phase !== "done" ? "이어하기" : goal === 0 ? "복습하러 가기" : "암송 시작") + "</button></section>" +
+      '<article class="card adventure-card card-interactive" style="margin-bottom:16px"><div class="stats-head"><div><p class="eyebrow">천국의 길</p><h3>' + (atEnd ? "보좌 앞에 섰습니다" : "순례 지도") + "</h3></div><p class=\"faint\">Day " + countSpan(state.adventureDay + 1) + " / " + path.length + "</p></div>" +
       '<div data-adv-slot>' + adventureMapHtml({ animate: !!ui.adventureWalk }) + "</div>" +
       (atEnd
         ? blurb("설명 보기", '<p class="lede" style="margin-top:12px">어린양이 보좌에 계시니, 계시록의 길을 다 걸었습니다.</p>')
         : blurb("설명 보기", '<p class="muted" style="margin-top:10px">오늘 암송 몫을 채우면 한 칸 앞으로 갑니다.</p>')) +
       "</article>" +
-      '<article class="card" style="margin-bottom:16px"><div class="stats-head"><div><p class="eyebrow">암송 놀이</p><h3>계시록 슬레이 · 성경전서 카드</h3></div><button class="btn" type="button" data-act="nav" data-page="games">놀이 열기</button></div>' +
+      '<article class="card card-interactive" style="margin-bottom:16px"><div class="stats-head"><div><p class="eyebrow">암송 놀이</p><h3>계시록 슬레이 · 성경전서 카드</h3></div><button class="btn" type="button" data-act="nav" data-page="games">놀이 열기</button></div>' +
       blurb("설명 보기", '<p class="muted">계시록 슬레이와 성경전서 카드 로그. 이기면 Floor·구절이 앞으로 갑니다.</p>') +
-      "</article>" +
-      '<div class="grid-2"><article class="card"><h3>오늘의 기도</h3><div class="prayer-row">' + prayerButtons() + '</div><p class="muted">세 번을 채운 날 ' + prayerStreak() + '일</p>' + weekDots() + '</article>' +
-      '<article class="card pick"><p class="eyebrow">오늘 마음에 둘 구절</p>' + (pick ? '<p class="faint">' + esc(refText(pick.id)) + (E.MARKS[pick.id] ? " · " + esc(E.MARKS[pick.id]) : "") + '</p><blockquote>「' + esc(pick.text) + '」</blockquote>' +
+      '<div class="card-tint" style="height:10px;margin-top:12px" aria-hidden="true"></div></article>' +
+      '<div class="grid-2"><article class="card card-interactive"><h3>오늘의 기도</h3><div class="prayer-row">' + prayerButtons() + '</div><p class="muted">세 번을 채운 날 ' + countSpan(prayerStreak(), { suffix: "일" }) + '</p>' + weekDots() + '</article>' +
+      '<article class="card pick card-interactive"><p class="eyebrow">오늘 마음에 둘 구절</p>' + (pick ? '<p class="faint">' + esc(refText(pick.id)) + (E.MARKS[pick.id] ? " · " + esc(E.MARKS[pick.id]) : "") + '</p><blockquote>「' + esc(pick.text) + '」</blockquote>' +
       (pickReason ? blurb("설명 보기", '<p class="why">' + esc(pickReason) + "</p>") : "") +
       '<button class="btn" type="button" data-act="open-pick">' + ((state.cards[pick.id]?.stage || 0) >= 3 ? "이 절 확인하기" : "오늘의 암송에서 만나기") + "</button>" : "") + "</article></div>" +
-      '<article class="card"><h3>켜진 등잔</h3><div class="lamps">' + lampsHtml() + '</div><p>' + known + " / " + list.length + "절 · 새긴 글자 " + letters.toLocaleString("ko-KR") + '</p><div class="meter"><span style="--w:' + (known / list.length * 100) + '%"></span></div><div class="stones">' + stonesHtml() + '</div><div class="xpbar" style="margin-top:14px"><span style="--w:' + (info.into / info.span * 100) + '%"></span></div><p class="faint">Lv.' + info.level + " " + esc(info.title) + " · 오늘 " + day().xp + "점</p></article>" +
+      '<article class="card card-interactive"><h3>켜진 등잔</h3><div class="lamps">' + lampsHtml() + '</div><p>' + countSpan(known) + " / " + list.length + "절 · 새긴 글자 " + countSpan(letters) + '</p><div class="meter"><span style="--w:' + (known / list.length * 100) + '%"></span></div><div class="stones">' + stonesHtml() + '</div><div class="xpbar" style="margin-top:14px"><span style="--w:' + (info.into / info.span * 100) + '%"></span></div><p class="faint">Lv.' + info.level + " " + esc(info.title) + " · 오늘 " + countSpan(day().xp) + "점</p></article>" +
       '<article class="card" style="margin-top:16px"><h3>오늘의 발자국</h3>' + footHtml() + "</article>" +
       blurb("안내", '<p class="note">본문은 개역한글입니다. ' + (syncOn() ? "암송 기록, 기도, 일기는 계정에 저장되어 어느 기기에서든 이어집니다." : "암송 기록, 기도, 일기는 이 브라우저 안에만 쌓입니다.") + "</p>");
   }
@@ -2440,7 +2520,7 @@
       [wrote, wrote ? "신앙일기를 남겼습니다" : "신앙일기 한 줄", "nav", "journal"],
       [todayLog.seconds >= 60, "머문 시간 " + formatMinutes(todayLog.seconds), "nav", "stats"]
     ];
-    return '<div class="foot">' + items.map(([ok, label, act, page]) => '<button type="button" data-act="' + act + '"' + (page ? ' data-page="' + page + '"' : "") + '><span><i class="tick ' + (ok ? "on" : "") + '">' + (ok ? "✓" : "") + "</i>" + esc(label) + '</span><em class="tag ' + (ok ? "ok" : "") + '">' + (ok ? "지킴" : "남음") + "</em></button>").join("") + "</div>";
+    return '<div class="foot">' + items.map(([ok, label, act, page]) => '<button type="button" class="row-interactive" data-act="' + act + '"' + (page ? ' data-page="' + page + '"' : "") + '><span><i class="tick ' + (ok ? "on" : "") + '">' + (ok ? "✓" : "") + "</i>" + esc(label) + '</span><em class="tag ' + (ok ? "ok" : "") + '">' + (ok ? "지킴" : "남음") + "</em></button>").join("") + "</div>";
   }
 
   function searchHtml(query) {
@@ -2495,11 +2575,12 @@
     ];
     return '<p class="eyebrow">오늘의 길 · ' + modeLabel + '</p><h1>천국의 길을 새기는 날</h1>' +
       blurb("설명 보기", '<p class="lede">' + (due ? "밀린 복습 " + due + "절을 먼저 한 뒤, " : "") + (goal ? "새 절 " + (goal - Math.min(passed, goal)) + "절이 남아 있습니다." : "새 절은 모두 한 번씩 통과했습니다. 복습과 장 지키기로 불을 유지합니다.") + "</p>") +
-      '<article class="card adventure-card" style="margin-bottom:16px"><p class="eyebrow">천국의 길</p><div data-adv-slot>' + adventureMapHtml({}) + "</div></article>" +
-      '<article class="card"><h3>오늘 만날 절</h3>' + (upcoming.length ? upcoming.map((verse) => '<p class="list-verse"><b>' + esc(refText(verse.id)) + "</b> " + esc(E.words(verse.text).slice(0, 8).join(" ")) + "…</p>").join("") : '<p class="muted">새로 열 절이 없습니다.</p>') +
+      '<article class="card adventure-card card-interactive" style="margin-bottom:16px"><p class="eyebrow">천국의 길</p><div data-adv-slot>' + adventureMapHtml({}) + "</div></article>" +
+      '<article class="card card-interactive"><h3>오늘 만날 절</h3>' + (upcoming.length ? upcoming.map((verse) => '<p class="list-verse"><b>' + esc(refText(verse.id)) + "</b> " + esc(E.words(verse.text).slice(0, 8).join(" ")) + "…</p>").join("") : '<p class="muted">새로 열 절이 없습니다.</p>') +
       '<p><button class="btn gold" type="button" data-act="start-daily">' + (ui.session && ui.session.phase !== "done" ? "이어하기" : "시작") + "</button></p></article>" +
-      '<article class="card" style="margin-top:16px"><h3>암송 놀이</h3>' +
+      '<article class="card card-interactive" style="margin-top:16px"><h3>암송 놀이</h3>' +
       blurb("설명 보기", '<p class="muted">계시록 슬레이와 성경전서 카드 로그. 진행도가 저장됩니다.</p>') +
+      '<div class="card-tint" style="height:10px;margin:10px 0 14px" aria-hidden="true"></div>' +
       '<p><button class="btn" type="button" data-act="nav" data-page="games">미니게임 열기</button></p></article>' +
       '<details class="game-rules card" style="margin-top:16px"><summary>왜 이 순서인가요</summary><div class="methods">' + methods.map((item) => "<div><b>" + item[0] + "</b><p><strong>" + item[1] + "</strong><br><span class=\"muted\">" + item[2] + "</span></p></div>").join("") + "</div></details>";
   }
@@ -2611,8 +2692,14 @@
     const usage = keys.map((key) => ({ key, v: ((state.days[key]?.seconds) || 0) / 60, label: key }));
     const info = E.levelInfo(state.xp);
     const totalSeconds = Object.values(state.days).reduce((sum, log) => sum + (log.seconds || 0), 0);
+    const prayerPct = Math.round((possible ? got / possible : 0) * 100);
+    const totalMins = Math.floor((totalSeconds || 0) / 60);
     return '<div class="stats-head"><div><p class="eyebrow">쌓인 만큼</p><h1>기록</h1></div><div class="range"><button type="button" class="btn small ' + (ui.range === 14 ? "on" : "") + '" data-act="range" data-n="14">14일</button><button type="button" class="btn small ' + (ui.range === 30 ? "on" : "") + '" data-act="range" data-n="30">30일</button></div></div>' +
-      '<section class="tiles"><article class="card tile"><span>연속</span><strong>' + activeStreak() + '일</strong><em class="faint">가장 길게 ' + longestStreak() + '일</em></article><article class="card tile"><span>외운 절</span><strong>' + knownCount() + '</strong><em class="faint">/ ' + list.length + '</em></article><article class="card tile"><span>전체 기도</span><strong>' + Math.round((possible ? got / possible : 0) * 100) + '%</strong><em class="faint">' + got + "/" + possible + '</em></article><article class="card tile"><span>머문 시간</span><strong>' + formatMinutes(totalSeconds) + '</strong><em class="faint">Lv.' + info.level + " " + esc(info.title) + "</em></article></section>" +
+      '<section class="tiles">' +
+      '<article class="card tile card-interactive"><span>연속</span><strong>' + countSpan(activeStreak(), { suffix: "일" }) + '</strong><em class="faint">가장 길게 ' + longestStreak() + '일</em><div class="card-tint" aria-hidden="true"></div></article>' +
+      '<article class="card tile card-interactive"><span>외운 절</span><strong>' + countSpan(knownCount()) + '</strong><em class="faint">/ ' + list.length + '</em><div class="card-tint" aria-hidden="true"></div></article>' +
+      '<article class="card tile card-interactive"><span>전체 기도</span><strong>' + countSpan(prayerPct, { suffix: "%" }) + '</strong><em class="faint">' + got + "/" + possible + '</em><div class="card-tint" aria-hidden="true"></div></article>' +
+      '<article class="card tile card-interactive"><span>머문 시간</span><strong>' + (totalMins < 1 ? formatMinutes(totalSeconds) : countSpan(totalMins, { suffix: "분" })) + '</strong><em class="faint">Lv.' + info.level + " " + esc(info.title) + '</em><div class="card-tint" aria-hidden="true"></div></article></section>' +
       '<article class="card" style="margin-bottom:16px"><div class="stats-head"><h3>기도</h3>' + donut(possible ? got / possible : 0, "누적") + "</div>" +
       blurb("설명 보기", '<p class="muted">오전 · 한낮 · 저녁. 채운 자리는 올라오고, 빈 자리는 낮게 남습니다.</p>') +
       prayerChart(prayerDays) + '<p class="legend"><span><i class="morning"></i>오전</span><span><i class="noon"></i>정오</span><span><i class="evening"></i>저녁</span></p><p class="faint">세 번을 채운 연속 ' + prayerStreak() + "일</p></article>" +
@@ -2688,7 +2775,7 @@
 
   function donut(rate) {
     const safe = Math.max(0, Math.min(1, rate || 0));
-    return '<div class="donut"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="46"></circle><circle class="ring" cx="60" cy="60" r="46" style="--p:' + safe + '"></circle></svg><strong>' + Math.round(safe * 100) + '%</strong></div>';
+    return '<div class="donut"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="46"></circle><circle class="ring" cx="60" cy="60" r="46" style="--p:' + safe + '"></circle></svg><strong>' + countSpan(Math.round(safe * 100), { suffix: "%" }) + "</strong></div>";
   }
 
   function prayerChart(days) {
@@ -2994,6 +3081,7 @@
     paintRefPreview(document.getElementById("edit-ref"));
     if (ui.session && ui.session.step) ui.session.step.shake = false;
     if (ui.adventureWalk) requestAnimationFrame(tickAdventureWalk);
+    requestAnimationFrame(runPageMotions);
   }
 
   function onClick(event) {
