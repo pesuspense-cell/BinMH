@@ -206,6 +206,8 @@ BB.load().then(() => {
   assert(lobby.includes("성경 전서에서 랜덤"), "lobby whole-bible copy");
   assert(!lobby.includes("오토체스") && !lobby.includes('data-game="chess"'), "chess removed");
   assert(!lobby.includes("유물"), "lobby no relics");
+  assert(lobby.includes("game-art") && !lobby.includes("card-wire"), "lobby meaningful game art");
+  assert(lobby.includes("요 3:16") && lobby.includes("spire-path"), "lobby art themed for both games");
 
   const cards = G.start("cards", ctx);
   assert(cards.kind === "cards" && cards.hint && /힌트/.test(cards.hint), "cards hint");

@@ -342,11 +342,60 @@
     if (game.stageSeenVerseIds.indexOf(key) < 0) game.stageSeenVerseIds.push(key);
   }
 
-  function hpBar(current, max, label) {
+  function hpBar(current, max, label, barId) {
     const pct = Math.max(0, Math.min(100, Math.round((current / Math.max(1, max)) * 100)));
+    const id = barId || ("hp-" + String(label || "HP").replace(/\s+/g, "-"));
     return '<div class="hp-wrap" role="img" aria-label="' + esc(label || "HP") + " " + current + "/" + max + '">' +
       '<div class="hp-meta"><span>' + esc(label || "HP") + '</span><strong>' + current + " / " + max + "</strong></div>" +
-      '<div class="hp-bar"><span style="--w:' + pct + '%"></span></div></div>';
+      '<div class="hp-bar" data-bar="' + esc(id) + '"><span style="--w:' + pct + '%"></span></div></div>';
+  }
+
+  function spireArt() {
+    return '<div class="game-art" aria-hidden="true">' +
+      '<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="presentation">' +
+      '<defs><linearGradient id="spire-sky" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#e8f3ff"/><stop offset="1" stop-color="#f2f4f6"/></linearGradient>' +
+      '<linearGradient id="spire-path" x1="0" y1="1" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#3182f6"/><stop offset="1" stop-color="#4593fc"/></linearGradient></defs>' +
+      '<rect width="320" height="180" fill="url(#spire-sky)"/>' +
+      '<circle cx="268" cy="36" r="18" fill="#fff6e0" stroke="#f5a524" stroke-width="2"/>' +
+      '<path d="M36 148 C78 128 96 118 128 108 C160 98 188 78 220 62 C244 50 262 42 286 34" fill="none" stroke="url(#spire-path)" stroke-width="6" stroke-linecap="round"/>' +
+      '<circle cx="56" cy="140" r="7" fill="#3182f6"/><circle cx="112" cy="112" r="7" fill="#3182f6"/>' +
+      '<circle cx="168" cy="90" r="7" fill="#3182f6"/><circle cx="224" cy="64" r="8" fill="#3182f6"/>' +
+      '<rect x="248" y="22" width="36" height="28" rx="6" fill="#ffffff" stroke="#3182f6" stroke-width="2"/>' +
+      '<path d="M256 30 h20 M256 36 h14 M256 42 h18" stroke="#4e5968" stroke-width="2" stroke-linecap="round"/>' +
+      '<g fill="#f5a524">' +
+      '<circle cx="256" cy="54" r="3"/><circle cx="266" cy="54" r="3"/><circle cx="276" cy="54" r="3"/>' +
+      '<circle cx="261" cy="62" r="3"/><circle cx="271" cy="62" r="3"/><circle cx="266" cy="70" r="3"/><circle cx="266" cy="46" r="3"/></g>' +
+      '<path d="M48 48 l4 10 h10 l-8 6 3 10 -9-6 -9 6 3-10 -8-6 h10z" fill="#4593fc" opacity="0.85"/>' +
+      '<path d="M92 28 l3 7 h7 l-5.5 4 2 7 -6.5-4.5 -6.5 4.5 2-7 -5.5-4 h7z" fill="#3182f6" opacity="0.7"/>' +
+      "</svg></div>";
+  }
+
+  function cardsArt() {
+    return '<div class="game-art" aria-hidden="true">' +
+      '<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="presentation">' +
+      '<defs><linearGradient id="cards-sky" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#f2f8ff"/><stop offset="1" stop-color="#f2f4f6"/></linearGradient></defs>' +
+      '<rect width="320" height="180" fill="url(#cards-sky)"/>' +
+      '<g transform="translate(48 38) rotate(-14)">' +
+      '<rect width="88" height="118" rx="12" fill="#ffffff" stroke="#d1d6db" stroke-width="2"/>' +
+      '<text x="16" y="36" fill="#b0b8c1" font-size="18" font-family="Pretendard,sans-serif" font-weight="700">힌트</text>' +
+      '<rect x="16" y="52" width="56" height="8" rx="4" fill="#e5e8eb"/>' +
+      '<rect x="16" y="68" width="40" height="8" rx="4" fill="#e5e8eb"/></g>' +
+      '<g transform="translate(118 28) rotate(-2)">' +
+      '<rect width="96" height="128" rx="12" fill="#ffffff" stroke="#3182f6" stroke-width="2.5"/>' +
+      '<text x="18" y="40" fill="#3182f6" font-size="20" font-family="Pretendard,sans-serif" font-weight="750">요 3:16</text>' +
+      '<rect x="18" y="56" width="60" height="9" rx="4" fill="#e8f3ff"/>' +
+      '<rect x="18" y="74" width="48" height="9" rx="4" fill="#e8f3ff"/>' +
+      '<rect x="18" y="92" width="54" height="9" rx="4" fill="#e8f3ff"/></g>' +
+      '<g transform="translate(198 44) rotate(12)">' +
+      '<rect width="88" height="118" rx="12" fill="#ffffff" stroke="#d1d6db" stroke-width="2"/>' +
+      '<text x="18" y="38" fill="#6b7684" font-size="16" font-family="Pretendard,sans-serif" font-weight="700">5장</text>' +
+      '<circle cx="44" cy="78" r="18" fill="none" stroke="#3182f6" stroke-width="3"/>' +
+      '<path d="M36 78 l6 6 12-14" fill="none" stroke="#3182f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+      '<path d="M36 150 h248" stroke="#e5e8eb" stroke-width="2" stroke-linecap="round"/>' +
+      "</svg></div>";
   }
 
   function lobbyHtml(ctx) {
@@ -357,11 +406,13 @@
       '<p class="muted">진행 · 계시록 슬레이 Floor ' + p.spireFloor +
       " · 성경전서 카드 #" + (p.cardsIndex + 1) + (bibleReady ? "" : " · 성경전서 불러오는 중…") + "</p>" +
       '<div class="game-lobby">' +
-      '<article class="card game-pick card-interactive" tabindex="0"><div class="card-wire" aria-hidden="true"><i></i><i></i><i></i></div><p class="eyebrow">계시록 전용</p><h3>계시록 슬레이</h3>' +
+      '<article class="card game-pick card-interactive" tabindex="0">' + spireArt() +
+      '<p class="eyebrow">계시록 전용</p><h3>계시록 슬레이</h3>' +
       blurb("규칙 보기", '<p class="muted">계시록 전 장에서 뽑은 구절로 맵·장 보스를 돌파합니다. 빈칸은 조사까지 정확히 고릅니다.</p>') +
       '<p class="faint">현재 Floor ' + p.spireFloor + ' · 클리어 <span class="count-up" data-count="' + (p.spireWins | 0) + '" data-suffix="회">0회</span></p>' +
       '<button class="btn gold" type="button" data-act="game-start" data-game="spire">입장</button></article>' +
-      '<article class="card game-pick card-interactive" tabindex="0"><div class="card-wire" aria-hidden="true"><i></i><i></i><i></i></div><p class="eyebrow">성경전서</p><h3>성경전서 카드 로그</h3>' +
+      '<article class="card game-pick card-interactive" tabindex="0">' + cardsArt() +
+      '<p class="eyebrow">성경전서</p><h3>성경전서 카드 로그</h3>' +
       blurb("규칙 보기", '<p class="muted">성경 전서에서 랜덤 구절을 7조각으로 나눕니다. 시작 두 조각은 힌트(표시만)이고, 보기에는 나오지 않습니다. 남은 진짜 5장과 미끼를 섞어 순서대로 내면 클리어입니다. HP·콤보는 구절을 이어도 유지되고, HP가 0이 되면 콤보가 끊깁니다.</p>') +
       '<p class="faint">현재 구절 #' + (p.cardsIndex + 1) + ' · 승리 <span class="count-up" data-count="' + (p.cardsWins | 0) + '" data-suffix="회">0회</span></p>' +
       '<button class="btn gold" type="button" data-act="game-start" data-game="cards"' + (bibleReady ? "" : " disabled") + ">입장</button></article>" +

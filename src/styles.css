@@ -71,6 +71,8 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* bezier.out-like */
   --ease-inout: cubic-bezier(0.45, 0, 0.55, 1);
   --motion-snap: 110ms;
+  --motion-fade: 420ms;
+  --motion-bar: 520ms;
   --tap: 0.97;
   font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   color: var(--ink);
@@ -298,6 +300,28 @@ html[data-theme="evening"] .hero { background: var(--glass); }
   background: color-mix(in srgb, var(--blue-500) 8%, transparent);
 }
 .count-up { font-variant-numeric: tabular-nums; font-weight: inherit; }
+
+/* Page enter + home scroll reveal */
+main.page-enter {
+  animation: page-fade-in var(--motion-fade) var(--ease-out) both;
+}
+@keyframes page-fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--motion-fade) var(--ease-out),
+    transform var(--motion-fade) var(--ease-out);
+  transition-delay: calc(var(--reveal-i, 0) * 55ms);
+}
+.reveal-on-scroll.is-in {
+  opacity: 1;
+  transform: none;
+}
+
 .attention-pulse {
   animation: attention-fill 3.4s var(--ease-inout) infinite;
 }
@@ -413,7 +437,8 @@ html[data-theme="evening"] .base { background: rgba(214, 224, 250, 0.55); }
 }
 .meter { height: 8px; background: var(--fill); border-radius: 99px; overflow: hidden; margin: 14px 0; }
 .meter > span {
-  display: block; height: 100%; width: var(--w); background: var(--blue-500); border-radius: 99px;
+  display: block; height: 100%; width: var(--w, 0%); background: var(--blue-500); border-radius: 99px;
+  transition: width var(--motion-bar) var(--ease-out);
 }
 .stones { display: flex; gap: 6px; flex-wrap: wrap; }
 .stones i { width: 18px; height: 18px; border-radius: 6px; background: var(--fill); display: block; }
@@ -690,7 +715,10 @@ html[data-theme="evening"] .range button.on { background: var(--fill-hover); box
 .note { margin-top: 28px; color: var(--faint); font-size: 12px; line-height: 1.5; }
 .list-verse { padding: 10px 0; border-top: 1px solid var(--line); }
 .xpbar { height: 8px; background: var(--fill); border-radius: 99px; overflow: hidden; }
-.xpbar span { display: block; height: 100%; background: var(--blue-500); width: var(--w); }
+.xpbar span {
+  display: block; height: 100%; background: var(--blue-500); width: var(--w, 0%);
+  transition: width var(--motion-bar) var(--ease-out);
+}
 
 .game-lobby {
   display: grid;
@@ -701,33 +729,27 @@ html[data-theme="evening"] .range button.on { background: var(--fill-hover); box
 .game-pick { text-align: left; cursor: pointer; }
 .game-pick h3 { margin-bottom: 8px; }
 .game-pick .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
-.game-pick .card-wire {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 6px;
+.game-pick .game-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
   margin: 0 0 14px;
-  padding: 10px;
   border-radius: var(--radius-sm);
   background: var(--fill);
-  transition: background-color var(--motion-snap) var(--ease-out);
+  overflow: hidden;
+  transition: background-color var(--motion-snap) var(--ease-out), box-shadow var(--motion-snap) var(--ease-out);
 }
-.game-pick .card-wire i {
+.game-pick .game-art svg {
   display: block;
-  height: 28px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--grey-400) 55%, var(--fill));
-  transition: background-color var(--motion-snap) var(--ease-out);
+  width: 100%;
+  height: 100%;
 }
-.game-pick .card-wire i:last-child { height: 48px; grid-row: span 2; }
-.game-pick:hover .card-wire,
-.game-pick:focus-within .card-wire,
-.game-pick.is-press .card-wire {
-  background: color-mix(in srgb, var(--blue-500) 12%, var(--fill));
-}
-.game-pick:hover .card-wire i,
-.game-pick:focus-within .card-wire i,
-.game-pick.is-press .card-wire i {
-  background: color-mix(in srgb, var(--blue-500) 28%, var(--fill));
+.game-pick:hover .game-art,
+.game-pick:focus-within .game-art,
+.game-pick.is-press .game-art {
+  background: color-mix(in srgb, var(--blue-500) 10%, var(--fill));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--blue-500) 35%, transparent);
 }
 .game-shell { max-width: 720px; }
 .game-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -752,11 +774,11 @@ html[data-theme="evening"] .range button.on { background: var(--fill-hover); box
 .hp-bar span {
   display: block;
   height: 100%;
-  width: var(--w);
+  width: var(--w, 0%);
   border-radius: inherit;
   background: var(--red-500);
   box-shadow: none;
-  transition: width 180ms var(--ease-out);
+  transition: width var(--motion-bar) var(--ease-out);
 }
 .game-log {
   margin: 0 0 14px;
@@ -967,10 +989,13 @@ html[data-theme="evening"] .cards-hint-chunk { background: var(--glass-strong); 
   .ring { animation: none; stroke-dashoffset: calc(289 - 289 * var(--p)); }
   .bar > span.grow, .cluster i { animation: none; transform: none; }
   .stamp.in { animation: none; }
-  .btn, .slot, .links button, .game-pick, .card-interactive, .row-interactive, .card-tint, .card-wire, .card-wire i, .adv-map { transition: none; }
+  .btn, .slot, .links button, .game-pick, .card-interactive, .row-interactive, .card-tint, .game-art, .adv-map,
+  .meter > span, .xpbar span, .hp-bar span, .reveal-on-scroll { transition: none; }
   .adv-path-trace, .adv-path-trace.is-draw { animation: none; stroke-dashoffset: 0; }
   .attention-pulse { animation: none; }
   .card-interactive.is-press { transform: none; }
+  main.page-enter { animation: none; }
+  .reveal-on-scroll { opacity: 1; transform: none; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
