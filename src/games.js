@@ -357,13 +357,13 @@
       '<p class="muted">진행 · 계시록 슬레이 Floor ' + p.spireFloor +
       " · 성경전서 카드 #" + (p.cardsIndex + 1) + (bibleReady ? "" : " · 성경전서 불러오는 중…") + "</p>" +
       '<div class="game-lobby">' +
-      '<article class="card game-pick"><p class="eyebrow">계시록 전용</p><h3>계시록 슬레이</h3>' +
+      '<article class="card game-pick card-interactive" tabindex="0"><div class="card-wire" aria-hidden="true"><i></i><i></i><i></i></div><p class="eyebrow">계시록 전용</p><h3>계시록 슬레이</h3>' +
       blurb("규칙 보기", '<p class="muted">계시록 전 장에서 뽑은 구절로 맵·장 보스를 돌파합니다. 빈칸은 조사까지 정확히 고릅니다.</p>') +
-      '<p class="faint">현재 Floor ' + p.spireFloor + " · 클리어 " + p.spireWins + "회</p>" +
+      '<p class="faint">현재 Floor ' + p.spireFloor + ' · 클리어 <span class="count-up" data-count="' + (p.spireWins | 0) + '" data-suffix="회">0회</span></p>' +
       '<button class="btn gold" type="button" data-act="game-start" data-game="spire">입장</button></article>' +
-      '<article class="card game-pick"><p class="eyebrow">성경전서</p><h3>성경전서 카드 로그</h3>' +
+      '<article class="card game-pick card-interactive" tabindex="0"><div class="card-wire" aria-hidden="true"><i></i><i></i><i></i></div><p class="eyebrow">성경전서</p><h3>성경전서 카드 로그</h3>' +
       blurb("규칙 보기", '<p class="muted">성경 전서에서 랜덤 구절을 7조각으로 나눕니다. 시작 두 조각은 힌트(표시만)이고, 보기에는 나오지 않습니다. 남은 진짜 5장과 미끼를 섞어 순서대로 내면 클리어입니다. HP·콤보는 구절을 이어도 유지되고, HP가 0이 되면 콤보가 끊깁니다.</p>') +
-      '<p class="faint">현재 구절 #' + (p.cardsIndex + 1) + " · 승리 " + p.cardsWins + "회</p>" +
+      '<p class="faint">현재 구절 #' + (p.cardsIndex + 1) + ' · 승리 <span class="count-up" data-count="' + (p.cardsWins | 0) + '" data-suffix="회">0회</span></p>' +
       '<button class="btn gold" type="button" data-act="game-start" data-game="cards"' + (bibleReady ? "" : " disabled") + ">입장</button></article>" +
       "</div>";
   }
@@ -759,10 +759,11 @@
           : '<p><button class="btn gold" type="button" data-act="spire-enter">' + (game.nodes[game.cursor] ? game.nodes[game.cursor].label + " 들어가기" : "계속") + "</button></p>") +
         "</article>";
     }
+    const seenN = game.seenVerseIds ? game.seenVerseIds.length : 0;
     return '<div class="game-shell"><div class="game-top"><div><p class="eyebrow">계시록 슬레이 · Floor ' + game.floor + " · " + game.chapter + "장</p>" +
       hpBar(game.hp, game.maxHp, "내 HP") + "</div>" +
-      '<div class="game-stats"><span><b>' + game.power + "</b><small>암기력</small></span><span><b>" +
-      (game.seenVerseIds ? game.seenVerseIds.length : 0) + "</b><small>구절</small></span></div></div>" +
+      '<div class="game-stats"><span><b><span class="count-up" data-count="' + (game.power | 0) + '">0</span></b><small>암기력</small></span><span><b><span class="count-up" data-count="' +
+      seenN + '">0</span></b><small>구절</small></span></div></div>' +
       '<p class="game-log">' + esc(game.log) + "</p>" + body +
       blurb("규칙 보기", '<p class="muted">계시록 구절로 맵·장 보스를 돌파합니다. 빈칸은 조사까지 정확히 고르고, 틀리면 반격을 받습니다. 유물은 없습니다.</p>') +
       '<p class="row"><button class="btn ghost" type="button" data-act="game-back">로비로</button></p></div>';
@@ -782,8 +783,8 @@
   function cardsHtml(game) {
     const wins = game.cardsWins | 0;
     const matchLeft = Math.max(0, (game.correct || []).length - (game.played || []).length);
-    const stats = '<div class="game-stats"><span><b>×' + game.combo +
-      '</b><small>콤보</small></span><span><b>' + wins + "</b><small>승리</small></span></div>";
+    const stats = '<div class="game-stats"><span><b>×<span class="count-up" data-count="' + (game.combo | 0) +
+      '">0</span></b><small>콤보</small></span><span><b><span class="count-up" data-count="' + wins + '">0</span></b><small>승리</small></span></div>';
     if (game.phase === "reveal") {
       const pending = game.revealPending;
       const contLabel = pending === "win" ? "다음 구절" : pending === "lose" ? "다시 도전" : "계속";

@@ -172,9 +172,12 @@
       tiles +
       '<path d="' + pathD + '" fill="none" stroke="#5b3a2a" stroke-width="8" stroke-linecap="round" opacity="0.28"/>' +
       '<path d="' + pathD + '" fill="none" stroke="#f0c14a" stroke-width="3.2" stroke-dasharray="6 4" stroke-linecap="round"/>' +
+      '<path class="adv-path-trace' + (walking ? "" : " is-draw") + '" d="' + pathD +
+      '" fill="none" stroke="#3182f6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"' +
+      (walking ? ' style="stroke-dashoffset:0"' : "") + "/>" +
       nodes + chibiSvg(me.x, me.y - 2, walking ? walkT * Math.PI * 8 : 0) +
       "</svg>" +
-      '<div class="adv-badge"><strong>미니맵 · Day ' + (day + 1) + "/" + path.length + "</strong>" +
+      '<div class="adv-badge attention-pulse"><strong>미니맵 · Day ' + (day + 1) + "/" + path.length + "</strong>" +
       "<span>" + label + (walking ? " · 이동" : "") + (day >= path.length - 1 && label !== "보좌" ? " · 보좌" : "") +
       "</span></div></div>";
   }
