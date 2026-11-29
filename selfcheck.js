@@ -236,7 +236,8 @@ BB.load().then(() => {
   assert(cardsHtml.includes("<details") && cardsHtml.includes("규칙 보기") && !/<details[^>]*\sopen/i.test(cardsHtml), "cards rules collapsed by default");
   assert(cardsHtml.includes("cards-ref") && cardsHtml.includes("cards-hint-chunk"), "cards cue visibility classes");
   assert(!cardsHtml.includes("시작·끝"), "cards UI dropped end-hint copy");
-  assert(lobby.includes("<details") && lobby.includes("규칙 보기"), "lobby rules collapsed");
+  assert(lobby.includes("<details") && lobby.includes("규칙 보기") && lobby.includes("설명 보기"), "lobby rules/lede collapsed");
+  assert(!/<details[^>]*\sopen/i.test(lobby), "lobby details closed by default");
   const firstCardId = cards.verseId;
   const hpBeforeWrong = cards.hp;
   const comboBeforeWrong = cards.combo;
@@ -284,7 +285,11 @@ BB.load().then(() => {
 
   const spire = G.start("spire", ctx);
   assert(spire.nodes.every((n) => n.type !== "relic") && !("relics" in spire), "spire no relic nodes");
+  const spireMapHtml = G.html(spire, ctx);
+  assert(spireMapHtml.includes("<details") && spireMapHtml.includes("규칙 보기") && !/<details[^>]*\sopen/i.test(spireMapHtml), "spire map rules collapsed");
   G.act(spire, "spire-enter", {}, ctx);
+  const spireBattleHtml = G.html(spire, ctx);
+  assert(spireBattleHtml.includes("<details") && spireBattleHtml.includes("규칙 보기") && !/<details[^>]*\sopen/i.test(spireBattleHtml), "spire battle rules collapsed");
   assert(spire.phase === "battle" && spire.battle && spire.seenVerseIds.length >= 1, "spire battle seen");
   const budget = G.problemBudget(spire.nodes[spire.cursor]);
   assert(spire.battle.enemyHp === budget && spire.battle.maxEnemyHp === budget, "spire HP matches problem budget");

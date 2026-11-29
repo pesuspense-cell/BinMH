@@ -849,6 +849,13 @@ textarea:focus, .textin:focus { border-color: rgba(247, 214, 90, 0.55); backgrou
 .game-rules.card {
   padding: 12px 16px;
 }
+/* Site-wide collapsed blurbs reuse .game-rules; keep lede spacing when nested */
+.game-rules .lede,
+.game-rules .help,
+.game-rules .note,
+.game-rules .why {
+  margin: 0;
+}
 .row.wrap { flex-wrap: wrap; }
 
 @media (max-width: 860px) {

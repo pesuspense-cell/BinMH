@@ -20,6 +20,11 @@
     }[ch]));
   }
 
+  // Instructional/rules copy: collapsed by default (card-log pattern, reused site-wide).
+  function blurb(label, inner) {
+    return '<details class="game-rules"><summary>' + label + "</summary>" + inner + "</details>";
+  }
+
   function shuffle(arr, seed) {
     const E = root.LampEngine;
     if (E && E.seededShuffle) return E.seededShuffle(arr.slice(), seed);
@@ -348,15 +353,16 @@
     const p = progressOf(ctx);
     const bibleReady = !!(ctx && ctx.bibleList && ctx.bibleList.length);
     return '<p class="eyebrow">암송 놀이</p><h1>미니게임 두 가지</h1>' +
-      '<p class="lede">연습은 제한 없이 이어집니다. 이기면 Floor·구절 진행이 앞으로 가고, 지면 같은 지점에서 다시 도전합니다.</p>' +
+      blurb("설명 보기", '<p class="lede">연습은 제한 없이 이어집니다. 이기면 Floor·구절 진행이 앞으로 가고, 지면 같은 지점에서 다시 도전합니다.</p>') +
       '<p class="muted">진행 · 계시록 슬레이 Floor ' + p.spireFloor +
       " · 성경전서 카드 #" + (p.cardsIndex + 1) + (bibleReady ? "" : " · 성경전서 불러오는 중…") + "</p>" +
       '<div class="game-lobby">' +
-      '<article class="card game-pick"><p class="eyebrow">계시록 전용</p><h3>계시록 슬레이</h3><p class="muted">계시록 전 장에서 뽑은 구절로 맵·장 보스를 돌파합니다. 빈칸은 조사까지 정확히 고릅니다.</p>' +
+      '<article class="card game-pick"><p class="eyebrow">계시록 전용</p><h3>계시록 슬레이</h3>' +
+      blurb("규칙 보기", '<p class="muted">계시록 전 장에서 뽑은 구절로 맵·장 보스를 돌파합니다. 빈칸은 조사까지 정확히 고릅니다.</p>') +
       '<p class="faint">현재 Floor ' + p.spireFloor + " · 클리어 " + p.spireWins + "회</p>" +
       '<button class="btn gold" type="button" data-act="game-start" data-game="spire">입장</button></article>' +
       '<article class="card game-pick"><p class="eyebrow">성경전서</p><h3>성경전서 카드 로그</h3>' +
-      '<details class="game-rules"><summary>규칙 보기</summary><p class="muted">성경 전서에서 랜덤 구절을 7조각으로 나눕니다. 시작 두 조각은 힌트(표시만)이고, 보기에는 나오지 않습니다. 남은 진짜 5장과 미끼를 섞어 순서대로 내면 클리어입니다. HP·콤보는 구절을 이어도 유지되고, HP가 0이 되면 콤보가 끊깁니다.</p></details>' +
+      blurb("규칙 보기", '<p class="muted">성경 전서에서 랜덤 구절을 7조각으로 나눕니다. 시작 두 조각은 힌트(표시만)이고, 보기에는 나오지 않습니다. 남은 진짜 5장과 미끼를 섞어 순서대로 내면 클리어입니다. HP·콤보는 구절을 이어도 유지되고, HP가 0이 되면 콤보가 끊깁니다.</p>') +
       '<p class="faint">현재 구절 #' + (p.cardsIndex + 1) + " · 승리 " + p.cardsWins + "회</p>" +
       '<button class="btn gold" type="button" data-act="game-start" data-game="cards"' + (bibleReady ? "" : " disabled") + ">입장</button></article>" +
       "</div>";
@@ -739,10 +745,11 @@
       const b = game.battle;
       body = '<article class="card"><h3>전투 · ' + esc(b.ref) +
         "</h3>" + hpBar(b.enemyHp, b.maxEnemyHp || b.enemyHp, "적 HP") +
-        '<p class="muted">' + (b.mode === "multi"
+        blurb("규칙 보기", '<p class="muted">' + (b.mode === "multi"
           ? "서로 다른 빈칸 " + b.answers.length + "개를 조사까지 정확히 고르세요. 칸마다 적 HP 1. 남은 " + b.pending.length + "칸."
           : "빈칸을 개역한글 그대로(조사 포함) 고르면 적 HP 1. 틀리면 반격.") +
-        '</p><p class="scripture game-prompt">' + esc(b.prompt) + '</p><div class="row wrap">' +
+        "</p>") +
+        '<p class="scripture game-prompt">' + esc(b.prompt) + '</p><div class="row wrap">' +
         b.choices.map((c) => '<button class="btn" type="button" data-act="spire-answer" data-choice="' + esc(c) + '">' + esc(c) + "</button>").join("") +
         "</div></article>";
     } else {
@@ -757,6 +764,7 @@
       '<div class="game-stats"><span><b>' + game.power + "</b><small>암기력</small></span><span><b>" +
       (game.seenVerseIds ? game.seenVerseIds.length : 0) + "</b><small>구절</small></span></div></div>" +
       '<p class="game-log">' + esc(game.log) + "</p>" + body +
+      blurb("규칙 보기", '<p class="muted">계시록 구절로 맵·장 보스를 돌파합니다. 빈칸은 조사까지 정확히 고르고, 틀리면 반격을 받습니다. 유물은 없습니다.</p>') +
       '<p class="row"><button class="btn ghost" type="button" data-act="game-back">로비로</button></p></div>';
   }
 
